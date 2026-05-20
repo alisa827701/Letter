@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>早安mermer</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #faf7f2;
+    --ink: #2c2416;
+    --ink-light: #6b5c44;
+    --accent: #c4785a;
+    --accent-soft: #e8c4b0;
+    --rule: #d9cfc3;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #ede8e0;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 16px 80px;
+    font-family: 'FangSong', 'STFangsong', '仿宋', '仿宋_GB2312', 'Noto Serif SC', serif;
+  }
+
+  .envelope-shadow {
+    width: 100%;
+    max-width: 480px;
+    filter: drop-shadow(0 8px 32px rgba(60,40,20,0.18));
+  }
+
+  .letter {
+    background: var(--paper);
+    position: relative;
+    overflow: hidden;
+    border-radius: 2px;
+  }
+
+  .letter::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent,
+      transparent 31px,
+      rgba(180,160,130,0.12) 31px,
+      rgba(180,160,130,0.12) 32px
+    );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .letter::after {
+    content: '';
+    position: absolute;
+    top: 0; bottom: 0;
+    left: 52px;
+    width: 1px;
+    background: rgba(196,120,90,0.2);
+    z-index: 0;
+  }
+
+  .letter-inner {
+    position: relative;
+    z-index: 1;
+    padding: 56px 36px 56px 68px;
+  }
+
+  /* Header */
+  .header {
+    margin-bottom: 44px;
+    opacity: 0;
+    animation: fadeUp 0.9s ease forwards 0.2s;
+  }
+
+  .date-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Lora', serif;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+
+  .date-tag::before, .date-tag::after {
+    content: '';
+    display: block;
+    width: 20px;
+    height: 1px;
+    background: var(--accent-soft);
+  }
+
+  .greeting {
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1.3;
+    margin-bottom: 6px;
+  }
+
+  .greeting-sub {
+    display: none;
+  }
+
+  /* Divider */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 36px;
+    opacity: 0;
+    animation: fadeUp 0.9s ease forwards 0.4s;
+  }
+
+  .divider-line {
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+
+  .divider-ornament {
+    color: var(--accent-soft);
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  /* Body */
+  .body-text {
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 2.1;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+  }
+
+  .section {
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: fadeUp 0.9s ease forwards;
+  }
+
+  .section:nth-child(1) { animation-delay: 0.5s; }
+  .section:nth-child(2) { animation-delay: 0.65s; }
+  .section:nth-child(3) { animation-delay: 0.80s; }
+  .section:nth-child(4) { animation-delay: 0.95s; }
+  .section:nth-child(5) { animation-delay: 1.10s; }
+
+  .line {
+    display: block;
+    min-height: 1.2em;
+  }
+
+  .line-break {
+    display: block;
+    height: 0.6em;
+  }
+
+  /* Closing */
+  .closing {
+    margin-top: 44px;
+    opacity: 0;
+    animation: fadeUp 0.9s ease forwards 1.3s;
+  }
+
+  .closing-thanks {
+    font-size: 15px;
+    color: var(--ink);
+    line-height: 2.1;
+    margin-bottom: 24px;
+  }
+
+  .closing-main {
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--ink);
+    line-height: 2.1;
+    margin-bottom: 28px;
+  }
+
+  .signature {
+    text-align: right;
+    padding-right: 8px;
+  }
+
+  .signature-heart {
+    font-size: 22px;
+    color: var(--accent);
+    animation: heartbeat 2.4s ease-in-out infinite 2s;
+  }
+
+  /* Cat footer */
+  .cat-footer {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 40px;
+    padding-top: 24px;
+    border-top: 1px solid var(--rule);
+    opacity: 0;
+    animation: fadeUp 0.9s ease forwards 1.6s;
+  }
+
+  .paw-trail {
+    display: flex;
+    gap: 6px;
+    align-items: flex-end;
+    padding-bottom: 4px;
+  }
+
+  .paw {
+    font-size: 13px;
+    opacity: 0.5;
+    transform: rotate(-15deg);
+  }
+  .paw:nth-child(2) { transform: rotate(10deg) translateY(-3px); opacity: 0.35; }
+  .paw:nth-child(3) { transform: rotate(-8deg); opacity: 0.2; }
+
+  .cat-svg {
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    14% { transform: scale(1.18); }
+    28% { transform: scale(1); }
+    42% { transform: scale(1.12); }
+    56% { transform: scale(1); }
+  }
+
+  @keyframes tail-wag {
+    0%, 100% { transform-origin: bottom right; transform: rotate(0deg); }
+    50% { transform-origin: bottom right; transform: rotate(12deg); }
+  }
+
+  .cat-tail { animation: tail-wag 2s ease-in-out infinite; }
+
+  @media (max-width: 400px) {
+    .letter-inner { padding: 44px 24px 44px 56px; }
+    .greeting { font-size: 24px; }
+    .body-text { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="envelope-shadow">
+<div class="letter">
+<div class="letter-inner">
+
+  <div class="header">
+    <div class="date-tag">May 20 · 2026 · 520</div>
+    <div class="greeting">Hi Mer，</div>
+    <div class="greeting-sub">一封写给你的节日告白感谢信</div>
+  </div>
+
+  <div class="divider">
+    <div class="divider-line"></div>
+    <div class="divider-ornament">✦</div>
+    <div class="divider-line"></div>
+  </div>
+
+  <div class="body-text">
+
+    <div class="section">
+      <span class="line">普通的一个忙碌的工作日，</span>
+      <span class="line">没有任何可以直达到你身边的礼物，</span>
+      <span class="line">所以写下这篇简单的备忘录，</span>
+      <span class="line">希望能为 mermer 带来一丝情侣节日氛围下的快乐。</span>
+      <span class="line-break"></span>
+      <span class="line">为了避免这篇备忘录写到哪里是哪里，</span>
+      <span class="line">变成流水账一样的独白，</span>
+      <span class="line">我决定为这篇定调为节日告白感谢信。</span>
+      <span class="line">嘿嘿。</span>
+    </div>
+
+    <div class="section">
+      <span class="line">首先，谢谢命中注定的相遇！</span>
+      <span class="line">我认为即使是很好的人，</span>
+      <span class="line">遇到另一个可以走向幸福的对象，</span>
+      <span class="line">也需要一些缘分。</span>
+      <span class="line">所以谢谢大数据的推送，</span>
+      <span class="line">应用程序里上划下划左划右划的空间中，</span>
+      <span class="line">谢谢小钱能看到我。</span>
+    </div>
+
+    <div class="section">
+      <span class="line">其次，谢谢你的认真思虑和选择，</span>
+      <span class="line">就像我们聊天时候会说的，</span>
+      <span class="line">我在谈恋爱的时候很少前置思考，</span>
+      <span class="line">很少去想什么样的人适合自己，</span>
+      <span class="line">也很少规划两个人以后的相处方式。</span>
+      <span class="line">幸运地是小钱是个会去思考和筛选的人，</span>
+      <span class="line">在我一次次只知道吃吃吃的约会里，</span>
+      <span class="line">默默考察，</span>
+      <span class="line">直到确认我们值得认真走下去，</span>
+      <span class="line">目前看下来确实我们是非常能磨合的，</span>
+      <span class="line">看来这套思考流程非常合理了。</span>
+    </div>
+
+    <div class="section">
+      <span class="line">再次，谢谢种种安稳的坚持，</span>
+      <span class="line">谢谢那些有趣、或者没有那么有趣的聊天中，</span>
+      <span class="line">我们也一天不拉下的进行着一百多天的互相问好打卡，</span>
+      <span class="line">很多很多的午饭和晚饭照片，</span>
+      <span class="line">日子就像工作餐一样一餐餐地度过。</span>
+      <span class="line">生活习惯、共同爱好、人际交往，</span>
+      <span class="line">一点点进入对方生活的半径，</span>
+      <span class="line">没有因为什么就竖起壁垒、相互设防，</span>
+      <span class="line">你像水一样融合在我的世界。</span>
+    </div>
+
+    <div class="section">
+      <span class="line">再再次，谢谢磨合的耐心，</span>
+      <span class="line">相处的过程中，</span>
+      <span class="line">可能难免会有觉得不太合适的那种内心咯噔的时候，</span>
+      <span class="line">但迄今为止，</span>
+      <span class="line">你都能给予共同交流的空间，</span>
+      <span class="line">试图理解、心平气和的讨论，</span>
+      <span class="line">我也从你身上看到了另一种角度完善自我的可能。</span>
+      <span class="line">以前的我不喜欢改变别人，</span>
+      <span class="line">也不喜欢被改变，</span>
+      <span class="line">但从小钱的身上，</span>
+      <span class="line">因为赋予了巨大的爱意背景，</span>
+      <span class="line">我也会去思考，</span>
+      <span class="line">哦，原来有人会这样想</span>
+      <span class="line">——然后真的去理解这些想法的原因，</span>
+      <span class="line">也借此打磨自己。</span>
+    </div>
+
+    <div class="section">
+      <span class="line">最后，谢谢那些真诚和全心全意的关心，</span>
+      <span class="line">属于理论派的爱的五种语言渗透在方方面面。</span>
+      <span class="line">我认为人长大成熟的时候，</span>
+      <span class="line">选择进入所谓的"亲密关系"，或者选择去爱，</span>
+      <span class="line">是困难的。</span>
+      <span class="line">特别是生活已经很忙碌的时候，</span>
+      <span class="line">一个人也好像活得不错的时候，</span>
+      <span class="line">选择去信任、依赖一个人，</span>
+      <span class="line">选择近乎无条件的付诸心力，</span>
+      <span class="line">是需要勇气和浪漫的。</span>
+    </div>
+
+  </div>
+
+  <div class="closing">
+    <div class="closing-thanks">
+      谢谢你有相遇的偶然那么好、选择的审慎那么好、<br>
+      日常的绵延那么好、磨合的耐心那么好、付出的勇气那么好，<br>
+      感谢一切经历，感谢此刻。
+    </div>
+    <div class="closing-main">爱你～</div>
+    <div class="signature">
+      <div class="signature-heart">♥</div>
+    </div>
+  </div>
+
+  <!-- Cat logo + paw prints -->
+  <div class="cat-footer">
+    <div class="paw-trail">
+      <span class="paw">🐾</span>
+      <span class="paw">🐾</span>
+      <span class="paw">🐾</span>
+    </div>
+    <svg class="cat-svg" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- ears -->
+      <polygon points="18,28 10,10 28,22" fill="#8a8a96" opacity="0.85"/>
+      <polygon points="62,28 70,10 52,22" fill="#8a8a96" opacity="0.85"/>
+      <polygon points="19,27 13,14 26,23" fill="#d4d4de"/>
+      <polygon points="61,27 67,14 54,23" fill="#d4d4de"/>
+      <!-- head -->
+      <ellipse cx="40" cy="42" rx="26" ry="24" fill="#9a9aa6" opacity="0.9"/>
+      <!-- face -->
+      <ellipse cx="40" cy="43" rx="20" ry="18" fill="#d4d4de" opacity="0.6"/>
+      <!-- eyes -->
+      <ellipse cx="31" cy="38" rx="4" ry="4.5" fill="#2c2416"/>
+      <ellipse cx="49" cy="38" rx="4" ry="4.5" fill="#2c2416"/>
+      <circle cx="32.5" cy="36.5" r="1.2" fill="white"/>
+      <circle cx="50.5" cy="36.5" r="1.2" fill="white"/>
+      <!-- nose -->
+      <ellipse cx="40" cy="46" rx="2.2" ry="1.5" fill="#b0a0b8"/>
+      <!-- mouth -->
+      <path d="M37 48 Q40 51 43 48" stroke="#6b5c6b" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      <!-- whiskers left -->
+      <line x1="16" y1="44" x2="34" y2="46" stroke="#6b6b7a" stroke-width="0.8" opacity="0.6"/>
+      <line x1="16" y1="48" x2="34" y2="48" stroke="#6b6b7a" stroke-width="0.8" opacity="0.6"/>
+      <!-- whiskers right -->
+      <line x1="64" y1="44" x2="46" y2="46" stroke="#6b6b7a" stroke-width="0.8" opacity="0.6"/>
+      <line x1="64" y1="48" x2="46" y2="48" stroke="#6b6b7a" stroke-width="0.8" opacity="0.6"/>
+      <!-- tail -->
+      <path class="cat-tail" d="M58 62 Q72 58 70 72 Q68 80 60 76" stroke="#9a9aa6" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <!-- body hint -->
+      <ellipse cx="40" cy="68" rx="18" ry="10" fill="#9a9aa6" opacity="0.7"/>
+    </svg>
+  </div>
+
+</div>
+</div>
+</div>
+
+</body>
+</html>
